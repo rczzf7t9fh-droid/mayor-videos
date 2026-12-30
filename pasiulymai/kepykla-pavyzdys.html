@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Kepyklos parduotuvės pavyzdys</title>
+<style>
+:root{--ink:#3a2015;--leaf:#8c3b1f;--bg:#f7f8fa;--line:#dcd9d6;--mut:#6b5a51}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+.note{background:var(--ink);color:#fff;padding:10px 20px;font-size:14px;text-align:center}
+.w{max-width:1080px;margin:auto;padding:0 20px}
+header .w{display:flex;justify-content:space-between;align-items:center;padding-top:18px;padding-bottom:18px}
+.logo{font:600 26px Georgia,serif}
+button{font:inherit;cursor:pointer;border-radius:6px;border:1px solid var(--leaf);background:var(--leaf);color:#fff;padding:10px 16px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d98b3a;outline-offset:2px}
+button.o{background:none;color:var(--leaf)}
+h1{font:600 clamp(32px,6vw,54px)/1.1 Georgia,serif;margin:36px 0 12px;max-width:17ch;text-wrap:balance}
+.lead{max-width:52ch;color:var(--mut);margin:0 0 28px}
+.f{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.f button[aria-pressed=false]{background:none;color:var(--leaf)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:20px;padding-bottom:56px}
+.c{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.c svg{display:block;width:100%;height:190px}.c div{padding:14px;display:flex;flex-direction:column;gap:6px;flex:1}
+.c h2{font-size:18px;margin:0}.c p{margin:0;color:var(--mut);font-size:15px;flex:1}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px}.r b{font-size:18px}
+dialog{border:0;padding:24px;width:min(460px,100%);max-width:100%;height:100dvh;max-height:none;margin:0 0 0 auto}
+dialog::backdrop{background:#20302a88}
+.i{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:8px 0;gap:10px}
+label{display:block;margin-top:12px;font-size:14px}input,select{font:inherit;width:100%;padding:10px;border:1px solid #87948c;border-radius:6px;background:#fff;color:var(--ink)}
+.q{display:flex;align-items:center;gap:8px}.q button{padding:4px 14px}
+.t{display:flex;justify-content:space-between;font-weight:700;font-size:20px;margin:16px 0}
+</style></head><body>
+<div class="note">Pavyzdys. Tai nėra oficiali kepyklos svetainė: prekės ir kainos sugalvotos, užsakymai nesiunčiami.</div>
+<header><div class="w"><span class="logo" id="brand"></span><button id="open" class="o">Krepšelis (<span id="n">0</span>)</button></div></header>
+<main class="w"><h1>Šakočiai ir kepiniai į namus</h1><p class="lead">Išsirinkite kepinius ir dydį, nurodykite šventės dieną. Atsiimkite kepykloje arba gaukite siuntą visoje Lietuvoje.</p>
+<div class="f" id="f"></div><div class="g" id="g"></div></main>
+<dialog id="d" aria-label="Krepšelis"><div class="r"><h2>Krepšelis</h2><button class="o" id="x">Uždaryti</button></div>
+<div id="items"></div><form id="form"><label>Gavimo būdas<select id="ship"><option value="0">Atsiimsiu kepykloje</option><option value="4">Paštomatas (4 €)</option><option value="7">Kurjeris į namus (7 €)</option></select></label>
+<label id="al" hidden>Adresas arba paštomatas<input id="addr" autocomplete="street-address"></label>
+<label>Data<input type="date" id="date" required></label><label>Pastabos, pvz., užrašas ant torto (nebūtina)<input maxlength="150"></label>
+<div class="t"><span>Iš viso</span><span id="sum"></span></div><button style="width:100%">Apmokėti (pavyzdys)</button></form><p id="msg" role="status"></p></dialog>
+<script>
+const PAVADINIMAS="Jūsų kepykla"; // pakeiskite į kliento įmonės pavadinimą
+const P=[
+{n:"Šakotis",d:"Tradicinis, keptas ant iešmo",c:"Šakočiai",a:"sak",b:"#f3e2b8",s:[["1 kg",18],["2 kg",34],["3 kg",49]]},
+{n:"Šventinis šakotis",d:"Papuoštas glajumi ir gėlėmis",c:"Šakočiai",a:"sak2",b:"#ecd3d6",s:[["2 kg",42],["4 kg",79]]},
+{n:"Grybukai",d:"Biskvitiniai, su glajumi ir aguonomis",c:"Sausainiai",a:"gry",b:"#d5e0d0",s:[["500 g",8],["1 kg",15]]},
+{n:"Meduoliai",d:"Su cinamonu ir gvazdikėliais",c:"Sausainiai",a:"med",b:"#e6d4c4",s:[["400 g",7],["800 g",13]]},
+{n:"Medaus tortas",d:"Minkšti medaus lakštai, grietinės kremas",c:"Tortai",a:"tor",b:"#d9e2ec",s:[["1,5 kg",28],["2,5 kg",45]]},
+{n:"Šimtalapis",d:"Su aguonų įdaru",c:"Tortai",a:"sim",b:"#e3dcea",s:[["1 kg",16],["2 kg",30]]}];
+const $=i=>document.getElementById(i),C={};let cat="Visos";const e=n=>n+" €";$("brand").textContent=PAVADINIMAS;
+const S='stroke="#3a2015" stroke-opacity=".3"';
+function sak(f){let s="";for(let i=0;i<7;i++){const y=38+i*17,w=20+i*6;s+=`<path d="M${100-w} ${y+10}`;const k=6+i;for(let j=0;j<k;j++){const x=100-w+(j+.5)*2*w/k;s+=`L${x} ${y+17+(j%2)*5}L${100-w+(j+1)*2*w/k} ${y+10}`}s+=`L${100+w-7} ${y-4}H${100-w+7}Z" fill="${i%2?'#d9952f':'#e8ad45'}" ${S}/>`}
+if(f)s+='<path d="M79 34Q100 20 121 34L117 48Q111 40 107 52Q101 40 95 54Q90 40 84 47Z" fill="#fff"/>'+[[100,27],[88,33],[112,33]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#b3364f"/><circle cx="${x}" cy="${y}" r="2.5" fill="#f3cf62"/>`).join("");return s}
+const A={sak:()=>sak(0),sak2:()=>sak(1),
+gry:()=>[[62,112,1],[138,112,1],[100,82,1.25]].map(([x,y,k])=>`<g transform="translate(${x} ${y}) scale(${k})"><path d="M-9 0H9L12 34Q0 42 -12 34Z" fill="#fff6e3" ${S}/><path d="M-12 30H12L12 34Q0 42 -12 34Z" fill="#4a3a35"/><path d="M-30 4Q-28 -28 0 -28Q28 -28 30 4Q0 12 -30 4Z" fill="#7a3d1d"/><path d="M-19 -10Q-12 -21 0 -21" stroke="#c98a5c" stroke-width="4" fill="none" stroke-linecap="round"/></g>`).join(""),
+med:()=>[[68,65,"#a65a2a"],[132,68,"#96501f"],[100,122,"#a65a2a"]].map(([x,y,c])=>`<g transform="translate(${x} ${y})"><path d="M0 28C-50 -4 -22 -34 0 -14C22 -34 50 -4 0 28Z" fill="${c}"/><path d="M0 19C-36 -3 -17 -24 0 -7C17 -24 36 -3 0 19Z" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/></g>`).join(""),
+tor:()=>'<ellipse cx="100" cy="146" rx="76" ry="11" fill="#fff"/>'+[0,1,2,3,4].map(i=>`<rect x="44" y="${66+i*16}" width="112" height="10" fill="#b8702d"/><rect x="44" y="${76+i*16}" width="112" height="6" fill="#fff8ea"/>`).join("")+'<path d="M44 68Q100 46 156 68Z" fill="#d79a55"/>'+[70,85,100,115,130].map((x,i)=>`<circle cx="${x}" cy="${61-(i%2)*3}" r="3" fill="#8a4a1c"/>`).join(""),
+sim:()=>'<ellipse cx="100" cy="102" rx="68" ry="46" fill="#d58f37"/>'+[58,48,38,28,18,8].map((x,i)=>`<ellipse cx="100" cy="${100-i}" rx="${x}" ry="${x*.66}" fill="${i%2?'#e9b566':'#5a4038'}"/>`).join("")};
+const art=p=>`<svg viewBox="0 0 200 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect x="-200" width="600" height="180" fill="${p.b}"/>${A[p.a]()}</svg>`;
+function list(){$("f").innerHTML=["Visos",...new Set(P.map(p=>p.c))].map(c=>`<button aria-pressed="${c==cat}" data-c="${c}">${c}</button>`).join("");
+$("g").innerHTML=P.map((p,i)=>cat!="Visos"&&p.c!=cat?"":`<article class="c">${art(p)}<div><h2>${p.n}</h2><p>${p.d}</p><select data-s="${i}" aria-label="Dydis: ${p.n}">${p.s.map(([n,k],j)=>`<option value="${j}">${n}</option>`).join("")}</select><span class="r"><b id="p${i}">${e(p.s[0][1])}</b><button data-a="${i}" aria-label="Į krepšelį: ${p.n}">Į krepšelį</button></span></div></article>`).join("")}
+const it=k=>{const[i,j]=k.split("-");return{n:P[i].n+", "+P[i].s[j][0],k:P[i].s[j][1]}};
+function cart(){const k=Object.keys(C);$("n").textContent=k.reduce((s,i)=>s+C[i],0);$("form").hidden=!k.length;
+$("items").innerHTML=k.length?k.map(i=>`<div class="i"><span>${it(i).n}<br>${e(it(i).k*C[i])}</span><span class="q"><button class="o" data-q="${i},-1" aria-label="Mažiau">−</button>${C[i]}<button class="o" data-q="${i},1" aria-label="Daugiau">+</button></span></div>`).join(""):"<p>Krepšelis tuščias.</p>";
+$("sum").textContent=e(k.reduce((s,i)=>s+it(i).k*C[i],+$("ship").value));$("al").hidden=$("ship").value=="0";$("addr").required=!$("al").hidden}
+$("f").onclick=v=>{if(v.target.dataset.c){cat=v.target.dataset.c;list()}};
+$("g").onchange=v=>{const i=v.target.dataset.s;if(i)$("p"+i).textContent=e(P[i].s[v.target.value][1])};
+$("g").onclick=v=>{const b=v.target,a=b.dataset.a;if(a){const k=a+"-"+document.querySelector(`[data-s="${a}"]`).value;C[k]=(C[k]||0)+1;$("msg").textContent="";cart();b.textContent="Pridėta";setTimeout(()=>b.textContent="Į krepšelį",1200)}};
+$("items").onclick=v=>{const q=v.target.dataset.q;if(q){const[i,z]=q.split(",");C[i]+=+z;if(!C[i])delete C[i];cart()}};
+$("ship").onchange=cart;$("open").onclick=()=>$("d").showModal();$("x").onclick=()=>$("d").close();
+const m=new Date();m.setDate(m.getDate()+2);$("date").min=m.toLocaleDateString("sv");
+$("form").onsubmit=v=>{v.preventDefault();for(const i in C)delete C[i];cart();$("msg").textContent="Pavyzdys baigtas: čia klientas pereitų prie apmokėjimo. Niekas neišsiųsta."};
+list();cart();
+</script></body></html>
